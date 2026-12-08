@@ -3022,10 +3022,10 @@ double THcLADGEMModule::GetCommonModeCorrection(int isamp, const mpdmap_t &apvin
 
           if (iter > 0) {
             maxtemp = cm_temp + fCommonModeDanningMethod_NsigmaCut * rmstemp * fRMS_ConversionFactor;
-            mintemp = cm_temp + fCommonModeDanningMethod_NsigmaCut * rmstemp * fRMS_ConversionFactor;
+            mintemp = cm_temp - fCommonModeDanningMethod_NsigmaCut * rmstemp * fRMS_ConversionFactor;
           }
 
-          if (ADCtemp >= mintemp && ADCtemp >= maxtemp) {
+          if (ADCtemp >= mintemp && ADCtemp <= maxtemp) {
             nstripsinrange++;
             sumADCinrange += ADCtemp;
           }
