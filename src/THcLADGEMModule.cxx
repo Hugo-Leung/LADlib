@@ -1037,8 +1037,8 @@ Int_t THcLADGEMModule::Decode(const THaEvData &evdata) {
     }
 
     // Common-mode flags
-    Bool_t CM_ENABLED        = fCommonModeFlag != 0 && fCommonModeFlag != 1 && !fPedestalMode;
-    Bool_t BUILD_ALL_SAMPLES = !fOnlineZeroSuppression;
+    Bool_t CM_ENABLED        = fOnlineZeroSuppression && !fPedestalMode;
+    Bool_t BUILD_ALL_SAMPLES = !fOnlineZeroSuppression || fPedestalMode;
     Bool_t CM_OUT_OF_RANGE   = false;
 
     // These are supposed to be obtained from DAQ info
@@ -1086,9 +1086,11 @@ Int_t THcLADGEMModule::Decode(const THaEvData &evdata) {
     BUILD_ALL_SAMPLES = cm_flags % 2;
 
     if (!BUILD_ALL_SAMPLES && !CM_ENABLED) { // This should never happen: skip this APV card
+      apvcounter++;
       continue;
     }
     if (CM_OUT_OF_RANGE && !BUILD_ALL_SAMPLES) { // this should also never happen: skip this APV card:
+      apvcounter++;
       continue;
     }
 
