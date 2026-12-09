@@ -1220,8 +1220,20 @@ Int_t THcLADGEMModule::Decode(const THaEvData &evdata) {
             hMPD_FineTimeStamp_vs_Fiber->Fill( fiber, fTfine_by_APV[apvcounter] * 4.0 );
           }
           */
+          /*
+          Per Ben Raydo:
+          This MPD timestamp isn't complete (a bug between the MPD<->SSP/VTP decoding) so only some of the bits are usable. I think the usable bits are:
 
-          Long64_t Tcoarse = Thigh << 16 | (Tlow << 8);
+          "TIMESTAMP_COARSE0" <= bits 15:0 coarse timestamp from the MPD
+          "TIMESTAMP_COARSE1 bits 3:0" <= bits 19:16 coarse timestamp from the MPD
+
+          So you should ignore "TIMESTAMP_COARSE1" bits 23:4...and in the end you should have a 20bit coarse timestamp from the two words pieced together as described above.  
+
+          This coarse timestamp should be possible to determine from the TS timestamp. It would be something like:
+          MPD 20bit coarse timestamp = ((TS timestamp + C) / 6) & 0xFFFFF
+          Where C is some integer constant (should be same for all runs) that should be some number 0 to ~50
+          */
+          ULong64_t Tcoarse = (Thigh & 0x0000000F) << 16 | (Tlow >> 8);
           double Tc        = double(Tcoarse);
 
           if (EvCnt == 0)
