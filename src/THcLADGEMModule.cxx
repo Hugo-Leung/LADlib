@@ -242,7 +242,7 @@ THaAnalysisObject::EStatus THcLADGEMModule::Init(const TDatime &date) {
 
   if( fMakeCommonModePlots && !fCommonModePlotsInitialized ){
 
-    //std::cout << "SBSGEMModule::Begin: making common-mode histograms for module " << GetName() << std::endl;
+    //std::cout << "LADGEMModule::Begin: making common-mode histograms for module " << GetName() << std::endl;
     //U strips:
    
     fCommonModeDistU = new TH2D( TString::Format( "hcommonmodeU_%s", detname.Data() ), "U/X strips common-mode (user); APV card; Common-mode - Common-mode mean (user)", fNAPVs_U, -0.5, fNAPVs_U-0.5, 500, -200.0,500.0 );
@@ -3270,7 +3270,7 @@ double THcLADGEMModule::GetCommonModeCorrection(int isamp, const mpdmap_t &apvin
         for( int ihit=0; ihit<ngood; ihit++ ){
           int iraw = isamp + fN_MPD_TIME_SAMP*goodhits[ihit];
           int strip = fStripAPV[iraw];
-          double pedRMS = ( apvinfo.axis == SBSGEM::kUaxis ) ? fPedRMSU[strip] : fPedRMSV[strip];
+          double pedRMS = ( apvinfo.axis == LADGEM::kUaxis ) ? fPedRMSU[strip] : fPedRMSV[strip];
           
           if( fabs( fPedSubADC_APV[iraw] - cm_temp ) <= 3.0*pedRMS*fRMS_ConversionFactor ){
             sumADC += fPedSubADC_APV[iraw];
