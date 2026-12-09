@@ -1645,6 +1645,9 @@ Int_t THcLADGEMModule::Decode(const THaEvData &evdata) {
             if (fNeventsOnlineBias_by_APV[apvcounter] >=
                 std::min(UInt_t(100), std::max(UInt_t(10), fN_MPD_TIME_SAMP * fNeventsCommonModeLookBack))) {
               CMbias = fCommonModeOnlineBiasRollingAverage_by_APV[apvcounter];
+              CommonModeCorrection[isamp] += 2.0*CMbias*(1.0-double(ngood)/double(fN_APV25_CHAN));  // Only apply when rolling average is filled
+            } else {
+              CommonModeCorrection[isamp] = 0.0;
             }
 
             // bias is DEFINED as Online common-mode MINUS correction MINUS "true" common-mode:
@@ -1657,7 +1660,7 @@ Int_t THcLADGEMModule::Decode(const THaEvData &evdata) {
             // = uncorrected ADC + [correction + bias]
             // [...] = correction to be ADDED to ADC
             // --> corrected correction = correction + bias
-            CommonModeCorrection[isamp] += 2.0 * CMbias * (1.0 - double(ngood) / double(fN_APV25_CHAN));
+            //CommonModeCorrection[isamp] += 2.0 * CMbias * (1.0 - double(ngood) / double(fN_APV25_CHAN));
           }
         }
       } // Here we are done with common mode stuff
@@ -3280,9 +3283,11 @@ double THcLADGEMModule::GetCommonModeCorrection(int isamp, const mpdmap_t &apvin
 
         if( stripcount >= windowsize ){ // Check if there were more strips within 3 sigma than in our orginal window
           cm_temp = sumADC/double(stripcount);
+          CMcorrection = fCM_online[isamp] - cm_temp;
+        } else {
+          CMcorrection = 0;
         }
 
-	    CMcorrection = fCM_online[isamp] - cm_temp;
       }
     } else if (fCommonModeFlag == 1) {
 
